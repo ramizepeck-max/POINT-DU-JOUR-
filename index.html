@@ -265,7 +265,7 @@ input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); ou
   $("wa").addEventListener("click", function () {
     if (!valid()) return;
     var digits = String(OWNER_WHATSAPP).replace(/\D/g, "");
-    var OWNER_WHATSAPP = "8618621273572";
+   var url = "https://wa.me/8618621273572" + digits + "?text=" + encodeURIComponent(reportText());
 
     setStatus("WhatsApp s'ouvre. Appuie sur envoyer pour terminer.", "ok");
     var w = null;
