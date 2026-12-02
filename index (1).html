@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Point du jour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root {
+  --bg: #F2F5F3;
+  --surface: #FFFFFF;
+  --ink: #12231B;
+  --muted: #5B6B63;
+  --line: #DDE5E0;
+  --accent: #0B7A53;
+  --accent-ink: #FFFFFF;
+  --soft: #E3F0E9;
+  --warn: #B45309;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1713; --surface: #15221C; --ink: #E7F0EB; --muted: #98A9A0;
+    --line: #26362E; --accent: #3DBE8B; --accent-ink: #04140C; --soft: #1B2D25; --warn: #F2A65A;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+h1 { font-size: 28px; line-height: 1.1; }
+h2 { font-size: 18px; }
+.sub { color: var(--muted); margin: 4px 0 0; font-size: 15px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+label { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+input { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field input { height: 52px; padding: 0 14px; font-size: 20px; font-weight: 600; width: 100%; }
+.prod { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.prod:first-of-type { border-top: 0; padding-top: 0; }
+.prod .name { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.prod .price { color: var(--muted); font-size: 14px; }
+.prod .line { grid-column: 1 / -1; font-size: 14px; color: var(--muted); min-height: 20px; }
+.prod .line b { color: var(--ink); }
+.stepper { display: flex; align-items: center; gap: 6px; grid-row: 1 / span 2; grid-column: 2; }
+.stepper button { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.stepper button:active { background: var(--soft); }
+.stepper input { width: 64px; height: 48px; text-align: center; font-size: 22px; font-weight: 700; padding: 0; }
+.sum { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; margin: 0; }
+.sum dt { color: var(--muted); }
+.sum dd { margin: 0; text-align: right; font-weight: 600; }
+.sum .hint { grid-column: 1 / -1; font-size: 13px; color: var(--muted); margin-top: -6px; font-weight: 400; text-align: left; }
+.rest { background: var(--soft); border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.rest .lbl { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.rest .big { font-family: var(--font-display); font-weight: 700; font-size: 30px; }
+.rest .big.neg { color: var(--warn); }
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.btn { height: 54px; border-radius: 12px; font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.status { min-height: 22px; font-size: 15px; font-weight: 500; }
+.status.ok { color: var(--accent); }
+.status.err { color: var(--warn); }
+.fallback { width: 100%; min-height: 150px; padding: 10px; font-size: 14px; font-family: var(--font-body); resize: vertical; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+@media (prefers-reduced-motion: no-preference) { .btn, .stepper button { transition: background 0.12s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Point du jour</h1>
+    <p class="sub">Remplis les quantités livrées et le coût de livraison. Le reste se calcule tout seul.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-date">
+    <div class="field">
+      <label for="date" id="h-date">Date</label>
+      <input id="date" type="date">
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-prod">
+    <h2 id="h-prod">Produits livrés</h2>
+    <div id="products"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-liv">
+    <h2 id="h-liv">Livraison</h2>
+    <div class="field">
+      <label for="delivery">Coût total de livraison (F)</label>
+      <input id="delivery" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-res">
+    <h2 id="h-res">Résultat</h2>
+    <dl class="sum">
+      <dt>Commandes livrées</dt><dd id="s-n">0</dd>
+      <dt>Total des ventes</dt><dd id="s-sales">0 F</dd>
+      <dt>Ma commission</dt><dd id="s-comm">0 F</dd>
+      <dd class="hint">1 000 F par commande livrée</dd>
+      <dt>Coût de livraison</dt><dd id="s-liv">0 F</dd>
+      <dt>Moyenne par livraison</dt><dd id="s-avg">—</dd>
+    </dl>
+    <div class="rest">
+      <span class="lbl">Reste à remettre</span>
+      <span class="big" id="s-rest">0 F</span>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="wa" type="button" disabled>Envoyer sur WhatsApp</button>
+    <button class="btn" id="copy" type="button" disabled>Copier le point</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <textarea class="fallback" id="fallback" readonly hidden aria-label="Texte du point à copier"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ====== À MODIFIER ======
+  // Numéro WhatsApp du patron, avec l'indicatif du pays, sans + ni espaces. Exemple : "22507000000"
+  var OWNER_WHATSAPP = "";
+  // Produits et prix (en F)
+  var PRODUCTS = [
+    { key: "hero", label: "Hero son",  price: 9000 },
+    { key: "ear",  label: "Ear care",  price: 13000 },
+    { key: "bee",  label: "Bee venom", price: 12000 }
+  ];
+  // Commission de la closeuse par commande livrée (en F)
+  var COMMISSION = 1000;
+  // ========================
+
+  var DRAFT_KEY = "point-du-jour-brouillon";
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { date: today(), qty: {}, delivery: "" };
+  PRODUCTS.forEach(function (p) { state.qty[p.key] = 0; });
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function fmt(n) { var r = Math.round(n); return (r < 0 ? "-" : "") + num(Math.abs(r)) + " F"; }
+  function frDate(iso) {
+    var p = String(iso).split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso);
+  }
+
+  function calc() {
+    var n = 0, sales = 0;
+    PRODUCTS.forEach(function (p) {
+      var q = state.qty[p.key] || 0;
+      n += q; sales += q * p.price;
+    });
+    var liv = Number(state.delivery) || 0;
+    var comm = n * COMMISSION;
+    return { n: n, sales: sales, comm: comm, liv: liv, avg: n > 0 ? liv / n : 0, rest: sales - liv - comm };
+  }
+  function valid() { return calc().n > 0 && String(state.delivery).trim() !== "" && Number(state.delivery) >= 0; }
+
+  function setStatus(msg, kind) {
+    var el = $("status"); el.textContent = msg || ""; el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  var host = $("products"), qtyInputs = {}, lineEls = {};
+  PRODUCTS.forEach(function (p) {
+    var row = document.createElement("div"); row.className = "prod";
+    var left = document.createElement("div");
+    var nm = document.createElement("div"); nm.className = "name"; nm.textContent = p.label;
+    var pr = document.createElement("div"); pr.className = "price"; pr.textContent = fmt(p.price) + " l'unité";
+    left.appendChild(nm); left.appendChild(pr);
+
+    var st = document.createElement("div"); st.className = "stepper";
+    var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", "Moins " + p.label);
+    var inp = document.createElement("input"); inp.type = "number"; inp.inputMode = "numeric"; inp.min = "0"; inp.step = "1"; inp.id = "q-" + p.key; inp.value = "0"; inp.setAttribute("aria-label", "Quantité " + p.label);
+    var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "Plus " + p.label);
+    st.appendChild(minus); st.appendChild(inp); st.appendChild(plus);
+
+    var line = document.createElement("div"); line.className = "line";
+    row.appendChild(left); row.appendChild(st); row.appendChild(line);
+    host.appendChild(row);
+    qtyInputs[p.key] = inp; lineEls[p.key] = line;
+
+    function setQ(v) {
+      v = Math.max(0, Math.floor(Number(v) || 0));
+      state.qty[p.key] = v; inp.value = String(v); update();
+    }
+    minus.addEventListener("click", function () { setQ((state.qty[p.key] || 0) - 1); });
+    plus.addEventListener("click", function () { setQ((state.qty[p.key] || 0) + 1); });
+    inp.addEventListener("input", function () {
+      state.qty[p.key] = Math.max(0, Math.floor(Number(inp.value) || 0)); update();
+    });
+    inp.addEventListener("blur", function () { inp.value = String(state.qty[p.key] || 0); });
+    inp.addEventListener("focus", function () { inp.select(); });
+  });
+
+  $("date").addEventListener("change", function () { state.date = $("date").value || today(); setStatus(""); update(); });
+  $("delivery").addEventListener("input", function () { state.delivery = $("delivery").value; update(); });
+
+  function update() {
+    var c = calc();
+    PRODUCTS.forEach(function (p) {
+      var q = state.qty[p.key] || 0, el = lineEls[p.key];
+      el.textContent = "";
+      if (q > 0) {
+        el.appendChild(document.createTextNode(q + " × " + num(p.price) + " = "));
+        var b = document.createElement("b"); b.textContent = fmt(q * p.price); el.appendChild(b);
+      }
+    });
+    $("s-n").textContent = String(c.n);
+    $("s-sales").textContent = fmt(c.sales);
+    $("s-comm").textContent = fmt(c.comm);
+    $("s-liv").textContent = fmt(c.liv);
+    $("s-avg").textContent = c.n > 0 ? fmt(c.avg) : "—";
+    var rest = $("s-rest"); rest.textContent = fmt(c.rest); rest.className = "big" + (c.rest < 0 ? " neg" : "");
+    var ok = valid();
+    $("wa").disabled = !ok; $("copy").disabled = !ok;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function reportText() {
+    var c = calc(), lines = ["Point du " + frDate(state.date)];
+    PRODUCTS.forEach(function (p) {
+      var q = state.qty[p.key] || 0;
+      if (q > 0) lines.push(p.label + " : " + q + " × " + num(p.price) + " = " + fmt(q * p.price));
+    });
+    lines.push("Commandes livrées : " + c.n);
+    lines.push("Total des ventes : " + fmt(c.sales));
+    lines.push("Coût de livraison : " + fmt(c.liv) + " (moyenne " + fmt(c.avg) + " par livraison)");
+    lines.push("Ma commission : " + fmt(c.comm));
+    lines.push("Reste à remettre : " + fmt(c.rest));
+    return lines.join("\n");
+  }
+
+  function showFallback(text) {
+    var fb = $("fallback");
+    fb.value = text; fb.hidden = false; fb.focus(); fb.select();
+    setStatus("Copie impossible ici. Le texte est sélectionné : copie-le à la main.", "err");
+  }
+
+  $("copy").addEventListener("click", function () {
+    var text = reportText();
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        $("fallback").hidden = true; setStatus("Point copié. Colle-le où tu veux.", "ok");
+      }, function () { showFallback(text); });
+    } catch (e) { showFallback(text); }
+  });
+
+  $("wa").addEventListener("click", function () {
+    if (!valid()) return;
+    var digits = String(OWNER_WHATSAPP).replace(/\D/g, "");
+    var url = "https://wa.me/" + digits + "?text=" + encodeURIComponent(reportText());
+    setStatus("WhatsApp s'ouvre. Appuie sur envoyer pour terminer.", "ok");
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) {}
+    if (!w) window.location.href = url;
+  });
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (saved && saved.date === today()) {
+      state.date = saved.date; state.delivery = saved.delivery || "";
+      PRODUCTS.forEach(function (p) {
+        var q = Math.max(0, Math.floor(Number(saved.qty && saved.qty[p.key]) || 0));
+        state.qty[p.key] = q; qtyInputs[p.key].value = String(q);
+      });
+      $("delivery").value = state.delivery;
+    }
+  } catch (e) {}
+  $("date").value = state.date;
+  update();
+})();
+</script>
+</body>
+</html>
